@@ -19,9 +19,10 @@ has to be
 Anyway, it failed for "Intel Corporation Ethernet Controller I226-V (rev 04)" but worked for a VF of "Intel Corporation 82599ES 10-Gigabit SFI/SFP+ Network Connection (rev 01)".
 I got [kernel_lockdown.7 error messages](https://access.redhat.com/solutions/6969947), so I had to disable Secure Boot in the BIOS.
 
-https://docs.openvswitch.org/en/latest/howto/dpdk/
-https://www.intel.com/content/www/us/en/developer/articles/technical/using-open-vswitch-with-dpdk-for-inter-vm-nfv-applications.html
-https://github.com/openvswitch/ovs/blob/main/Documentation/intro/install/dpdk.rst
+* https://docs.openvswitch.org/en/latest/howto/dpdk/
+* https://www.intel.com/content/www/us/en/developer/articles/technical/using-open-vswitch-with-dpdk-for-inter-vm-nfv-applications.html
+* https://github.com/openvswitch/ovs/blob/main/Documentation/intro/install/dpdk.rst
+
 ### SR-IOV with VF passthrough
 #### CARP does not work
 Problem is probably the anti-spoof protection of VF. CARP sets a special MAC address in addition to the virtual IP. Tried to [disable it](https://enterprise-support.nvidia.com/s/article/howto-configure-mac-anti-spoofing-for-vms-over-sr-iov) and even set trust on my VF, but did not help.
