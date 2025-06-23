@@ -5,11 +5,15 @@ Collection of notes and links when working on this Ansible role.
 OPNsense should be used as firewall. There are many problems reported with the network performance of OPNsense/FreeBSD in KVM virtualized environments and Inter-VLAN routing performance. I tried to find the best performance for my setup. My benchmark is iperf3 with default options and an MTU of 1500. Certainly, jumbo frames could bring the PPS down, which need to be processed, but I consider it only for special purposes as the Ceph networks.
 A Linux Inter-VLAN Router/Firewall is an option behind OPNsense if the performance is too bad.
 
-CARP is mandatory for me because I want to run the firewall in HA.
+CARP is mandatory for me, because I want to run the firewall in HA.
 
 ### OpenVSwitch
 
-https://docs.openvswitch.org/en/latest/howto/kvm/
+#### Libvirt settings:
+
+
+#### Links:
+* https://docs.openvswitch.org/en/latest/howto/kvm/
 
 ### OpenVSwitch with DPDK
 Mostly followed this [HowTo](https://documentation.ubuntu.com/server/how-to/networking/dpdk-with-open-vswitch/index.html). 
@@ -21,7 +25,7 @@ Anyway, it failed for "Intel Corporation Ethernet Controller I226-V (rev 04)" bu
 * I got [kernel_lockdown.7 error messages](https://access.redhat.com/solutions/6969947), so I had to disable Secure Boot in the BIOS.
 * The directory "/var/run/vhostuserclient/" has to created and chown to libvirt `drwxr-xr-x  2 libvirt-qemu kvm      80 Jun 22 18:38 vhostuserclient` (found hints to run qemu/libvirt as root, but I don't like this for security reasons).
 
-**Performance with DPDK was bad, around 3Gb** (for each: Linux VM to OPNsense VM, hypervisor to any of the VMs). Maybe my CPU-pinning and hugepage configuration (2M instead 1G) was not correct. Not sure if all the NUMA settings matter since I run on a Core i3 (single CPU without NUMA).
+**Performance with DPDK was bad** (Linux VM to OPNsense VM: 5.3Gb/s (-P2 and -P16 worse results), hypervisor to Linux VM: 4.0Gb/s, hypervisor to OPNsense VM: 3.16Gb/s). Maybe my CPU-pinning and hugepage configuration (2M instead 1G) was not correct. Not sure if all the NUMA settings matter since I run on a Core i3 (single CPU without NUMA).
 
 #### Libvirt settings:
 
