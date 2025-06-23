@@ -12,6 +12,17 @@ CARP is mandatory for me, because I want to run the firewall in HA.
 ### OpenVSwitch
 The setup is in the Ansible role.
 
+#### Performance:
+Linux VM - OPNsense VM: 
+3.6Gb/s, -P4 5.6Gb/s, -P16 6.9Gb/s with queues=128
+3.4Gb/s, -P4 6.7Gb/s, -P16 7.0Gb/s with queues=4
+
+hypervisor - Linux VM:
+31.8Gb/s, -P4 31.1Gb/s, -P16 28.8Gb/s with queues=4
+
+hypervisor - OPNsense VM:
+3.2Gb/s, -P4 7.6Gb/s, -P16 8.7Gb/s with queues=4
+
 #### Libvirt settings:
 ```
 virsh net-define trans_libvirt_net.xml
@@ -54,6 +65,7 @@ cat trans_libvirt_net.xml
 
 #### Links:
 * https://docs.openvswitch.org/en/latest/howto/kvm/
+* https://blog.scottlowe.org/2012/10/19/vlans-with-open-vswitch-fake-bridges/
 
 ### OpenVSwitch with DPDK
 Did some manual tests. Mostly followed this [HowTo](https://documentation.ubuntu.com/server/how-to/networking/dpdk-with-open-vswitch/index.html). 
