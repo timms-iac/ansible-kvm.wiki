@@ -13,15 +13,61 @@ https://docs.openvswitch.org/en/latest/howto/kvm/
 
 ### OpenVSwitch with DPDK
 Followed this [HowTo](https://documentation.ubuntu.com/server/how-to/networking/dpdk-with-open-vswitch/index.html). Seems a little outdated and incomplete:
-`ovs-vsctl set Open_vSwitch . "other_config:dpdk-extra=--pci-whitelist=0000:04:00.0"`
-has to be
-`ovs-vsctl set Open_vSwitch . "other_config:dpdk-extra=-a=0000:04:00.0"`. [Hugepages](https://help.ubuntu.com/community/KVM%20-%20Using%20Hugepages) is required and the device has to be detached from the Intel driver and attached to the vfio-pci driver first.
-Anyway, it failed for "Intel Corporation Ethernet Controller I226-V (rev 04)" but worked for a VF of "Intel Corporation 82599ES 10-Gigabit SFI/SFP+ Network Connection (rev 01)".
-I got [kernel_lockdown.7 error messages](https://access.redhat.com/solutions/6969947), so I had to disable Secure Boot in the BIOS.
 
+`ovs-vsctl set Open_vSwitch . "other_config:dpdk-extra=--pci-whitelist=0000:04:00.0"`
+
+has to be
+
+`ovs-vsctl set Open_vSwitch . "other_config:dpdk-extra=-a=0000:04:00.0"`. 
+
+[Hugepages](https://help.ubuntu.com/community/KVM%20-%20Using%20Hugepages) is required and the device has to be detached from the Intel driver and attached to the vfio-pci driver first.
+Anyway, it failed for "Intel Corporation Ethernet Controller I226-V (rev 04)" but worked for a VF of "Intel Corporation 82599ES 10-Gigabit SFI/SFP+ Network Connection (rev 01)".
+I got [kernel_lockdown.7 error messages](https://access.redhat.com/solutions/6969947), so I had to disable Secure Boot in the BIOS. The directory "/var/run/vhostuserclient/" has to created and chown to libvirt "drwxr-xr-x  2 libvirt-qemu kvm      80 Jun 22 18:38 vhostuserclient" (found hints to run qemu/libvirt as root, but I don't like this for security reasons).
+
+Performance with DPDK was bad, around 3Gb. Maybe my CPU-pinning and hugepage configuration (2M instead 1G) was not correct. Not sure if all the NUMA settings matter since I run on a Core i3 (single CPU without NUMA).
+
+Libvirt settings:
+
+```
+...
+  <memory unit='KiB'>6144000</memory>
+  <currentMemory unit='KiB'>6144000</currentMemory>
+  <memoryBacking>
+    <hugepages>
+      <page size='2048' unit='KiB'/>
+    </hugepages>
+    <locked/>
+    <source type='file'/>
+    <access mode='shared'/>
+    <allocation mode='immediate' threads='2'/>
+    <discard/>
+  </memoryBacking>
+  <vcpu placement='static'>4</vcpu>
+  <resource>
+    <partition>/machine</partition>
+  </resource>
+  <os>
+    <type arch='x86_64' machine='pc-q35-8.2'>hvm</type>
+  </os>
+...
+    <interface type='vhostuser'>
+      <mac address='52:54:ac:19:ff:01'/>
+      <source type='unix' path='/var/run/vhostuserclient/vhost-prod-fw01' mode='server'/>
+      <target dev='vhost-prod-fw01'/>
+      <model type='virtio'/>
+      <driver name='vhost' queues='128'/>
+      <alias name='net4'/>
+      <address type='pci' domain='0x0000' bus='0x0e' slot='0x00' function='0x0'/>
+    </interface>
+...
+```
+
+Links:
 * https://docs.openvswitch.org/en/latest/howto/dpdk/
 * https://www.intel.com/content/www/us/en/developer/articles/technical/using-open-vswitch-with-dpdk-for-inter-vm-nfv-applications.html
 * https://github.com/openvswitch/ovs/blob/main/Documentation/intro/install/dpdk.rst
+* https://libvirt.org/formatdomain.html#cpu-tuning
+* https://libvirt.org/formatdomain.html#memory-backing
 
 ### SR-IOV with VF passthrough
 #### CARP does not work
