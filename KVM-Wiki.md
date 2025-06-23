@@ -1,6 +1,8 @@
 # KVM/LibVirt Wiki
 Collection of notes and links when working on this Ansible role.
 
+Tests were done with kernel `Linux mnbox01 6.11.0-26-generic #26~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Thu Apr 17 19:20:47 UTC 2 x86_64 x86_64 x86_64 GNU/Linux`.
+
 ## KVM/LibVirt Networking
 OPNsense should be used as firewall. There are many problems reported with the network performance of OPNsense/FreeBSD in KVM virtualized environments and Inter-VLAN routing performance. I tried to find the best performance for my setup. My benchmark is iperf3 with default options and an MTU of 1500. Certainly, jumbo frames could bring the PPS down, which need to be processed, but I consider it only for special purposes as the Ceph networks.
 A Linux Inter-VLAN Router/Firewall is an option behind OPNsense if the performance is too bad.
@@ -8,15 +10,53 @@ A Linux Inter-VLAN Router/Firewall is an option behind OPNsense if the performan
 CARP is mandatory for me, because I want to run the firewall in HA.
 
 ### OpenVSwitch
+The setup is in the Ansible role.
 
 #### Libvirt settings:
+```
+virsh net-define trans_libvirt_net.xml
+virsh net-start trans
+virsh net-autostart trans
+
+cat trans_libvirt_net.xml
+<?xml version="1.0" encoding="utf-8"?>
+<network>
+  <name>trans</name>
+  <forward mode="bridge"></forward>
+  <bridge name="trans"></bridge>
+  <virtualport type="openvswitch"></virtualport>
+  <portgroup name="devtransfer">
+    <vlan>
+      <tag id="3755"></tag>
+    </vlan>
+  </portgroup>
+  <portgroup name="prodtransfer">
+    <vlan>
+      <tag id="3255"></tag>
+    </vlan>
+  </portgroup>
+</network>
+```
+
+```
+...
+    </interface>
+    <interface type='network'>
+      <mac address='52:54:ac:19:ff:01'/>
+      <source network='trans' portgroup='prodtransfer'/>
+      <model type='virtio'/>
+      <driver name='vhost' queues='128'/>
+      <address type='pci' domain='0x0000' bus='0x05' slot='0x00' function='0x0'/>
+    </interface>
+...
+```
 
 
 #### Links:
 * https://docs.openvswitch.org/en/latest/howto/kvm/
 
 ### OpenVSwitch with DPDK
-Mostly followed this [HowTo](https://documentation.ubuntu.com/server/how-to/networking/dpdk-with-open-vswitch/index.html). 
+Did some manual tests. Mostly followed this [HowTo](https://documentation.ubuntu.com/server/how-to/networking/dpdk-with-open-vswitch/index.html). 
 
 * Seems a little outdated and incomplete: `ovs-vsctl set Open_vSwitch . "other_config:dpdk-extra=--pci-whitelist=0000:04:00.0"` has to be `ovs-vsctl set Open_vSwitch . "other_config:dpdk-extra=-a=0000:04:00.0"`. 
 * [Hugepages](https://help.ubuntu.com/community/KVM%20-%20Using%20Hugepages) is required.
@@ -26,6 +66,7 @@ Anyway, it failed for "Intel Corporation Ethernet Controller I226-V (rev 04)" bu
 * The directory "/var/run/vhostuserclient/" has to created and chown to libvirt `drwxr-xr-x  2 libvirt-qemu kvm      80 Jun 22 18:38 vhostuserclient` (found hints to run qemu/libvirt as root, but I don't like this for security reasons).
 
 **Performance with DPDK was bad** (Linux VM to OPNsense VM: 5.3Gb/s (-P2 and -P16 worse results), hypervisor to Linux VM: 4.0Gb/s, hypervisor to OPNsense VM: 3.16Gb/s). Maybe my CPU-pinning and hugepage configuration (2M instead 1G) was not correct. Not sure if all the NUMA settings matter since I run on a Core i3 (single CPU without NUMA).
+**CARP works.**
 
 #### Libvirt settings:
 
