@@ -50,8 +50,8 @@ hypervisor1 - OPNsense VM* | 4 | 3.3Gb/s | 6.9Gb/s | 7.7Gb/s |
 hypervisor2 - Linux VM    | 4 | 9.4Gb/s | 9.4Gb/s | 9.4Gb/s |
 hypervisor2 - OPNsense VM* | 4 | 2.5Gb/s | 5.1Gb/s | 6.7Gb/s |
 Linux VM - OPNsense VM   | 4 | 2.4Gb/s | 5.4Gb/s | 5.6Gb/s |
-hypervisor1 - OPNsense VM | 4 | 3.3Gb/s | 3.0Gb/s | 7.7Gb/s |
-hypervisor2 - OPNsense VM | 4 | 3.5Gb/s | 3.8Gb/s | 5.8Gb/s |
+hypervisor1 - OPNsense VM | 4 | 3.3Gb/s | 5.0Gb/s | 7.7Gb/s |
+hypervisor2 - OPNsense VM | 4 | 4.0Gb/s | 4.4Gb/s | 6.6Gb/s |
 
 The first set (*) of runs with OPNsense were done with hardware offloading disabled.
 
