@@ -8,6 +8,6 @@ A Linux Inter-VLAN Router/Firewall is an option behind OPNsense if the performan
 ### OpenVSwitch
 ### OpenVSwitch with DPDK
 ### SR-IOV with VF passthrough
-**CARP does not work**
+#### CARP does not work
 Problem is probably the anti-spoof protection of VF. CARP sets a special MAC address in addition to the virtual IP. Tried to [disable it](https://enterprise-support.nvidia.com/s/article/howto-configure-mac-anti-spoofing-for-vms-over-sr-iov) and even set trust on my VF, but did not help.
 ### SR-IOV with PCI passthrough
