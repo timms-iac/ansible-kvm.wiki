@@ -10,10 +10,13 @@ A Linux Inter-VLAN Router/Firewall is an option behind OPNsense if the performan
 CARP is mandatory for me, because I want to run the firewall in HA.
 
 #### Baseline:
-iperf3 hypervisor1 - hypervisor2
-82599ES PF+VLAN: Gb/s
-82599ES VF+VLAN: 9.4Gb/s (independent of -P)
+| iperf3 hypervisor1 - hypervisor2 | (-P1) | -P4 | -P16 |
+| --- | --- | --- | --- |
+82599ES PF+OVS VLAN | 9.4Gb/s | 9.4Gb/s | 9.4Gb/s |
+82599ES VF+SR-IOV VLAN | 9.4Gb/s | 9.4Gb/s | 9.4Gb/s |
 
+#### Link:
+* https://wiki.ubuntu.com/vlan `sudo ip link add link eth1 name eth1.10 type vlan id 10`
 
 ### OpenVSwitch
 The setup is in the Ansible role.
@@ -36,6 +39,7 @@ hypervisor - Linux VM    | 4 | 33.1Gb/s | 31.6Gb/s | 28.9Gb/s |
 hypervisor - OPNsense VM | 4 | 3.3Gb/s | 7.7Gb/s | 8.9Gb/s |
 
 Didn't get hypervisor1 - hypervisor2 traffic working with OpenVSwitch on VF. Functionality is lost as soon as `ovs-vsctl add-port` of the device to an OpenVSwitch bridge. Probably anti-spoof protection. `spoofchk off` and `trust on` did not help. CARP works (iperf3 on the CARP IP, no failover).
+
 
 #### Libvirt settings:
 ```
