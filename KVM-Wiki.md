@@ -12,21 +12,18 @@ CARP is mandatory for me because I want to run the firewall in HA.
 https://docs.openvswitch.org/en/latest/howto/kvm/
 
 ### OpenVSwitch with DPDK
-Followed this [HowTo](https://documentation.ubuntu.com/server/how-to/networking/dpdk-with-open-vswitch/index.html). Seems a little outdated and incomplete:
+Mostly followed this [HowTo](https://documentation.ubuntu.com/server/how-to/networking/dpdk-with-open-vswitch/index.html). 
 
-`ovs-vsctl set Open_vSwitch . "other_config:dpdk-extra=--pci-whitelist=0000:04:00.0"`
+* Seems a little outdated and incomplete: `ovs-vsctl set Open_vSwitch . "other_config:dpdk-extra=--pci-whitelist=0000:04:00.0"` has to be `ovs-vsctl set Open_vSwitch . "other_config:dpdk-extra=-a=0000:04:00.0"`. 
+* [Hugepages](https://help.ubuntu.com/community/KVM%20-%20Using%20Hugepages) is required.
+* The device has to be detached from the Intel driver and attached to the vfio-pci driver first.
+Anyway, it failed for "Intel Corporation Ethernet Controller I226-V (rev 04)" but worked for a VF of "Intel Corporation 82599ES 10-Gigabit SFI/SFP+ Network Connection (rev 01)". Found "pci=realloc=on", so my hypervisor grub cmd line was `GRUB_CMDLINE_LINUX_DEFAULT="quiet splash intel_iommu=on iommu=pt pci=realloc=on quiet nosplash"`. Did not help for me.
+* I got [kernel_lockdown.7 error messages](https://access.redhat.com/solutions/6969947), so I had to disable Secure Boot in the BIOS.
+* The directory "/var/run/vhostuserclient/" has to created and chown to libvirt `drwxr-xr-x  2 libvirt-qemu kvm      80 Jun 22 18:38 vhostuserclient` (found hints to run qemu/libvirt as root, but I don't like this for security reasons).
 
-has to be
+**Performance with DPDK was bad, around 3Gb** (for each: Linux VM to OPNsense VM, hypervisor to any of the VMs). Maybe my CPU-pinning and hugepage configuration (2M instead 1G) was not correct. Not sure if all the NUMA settings matter since I run on a Core i3 (single CPU without NUMA).
 
-`ovs-vsctl set Open_vSwitch . "other_config:dpdk-extra=-a=0000:04:00.0"`. 
-
-[Hugepages](https://help.ubuntu.com/community/KVM%20-%20Using%20Hugepages) is required and the device has to be detached from the Intel driver and attached to the vfio-pci driver first.
-Anyway, it failed for "Intel Corporation Ethernet Controller I226-V (rev 04)" but worked for a VF of "Intel Corporation 82599ES 10-Gigabit SFI/SFP+ Network Connection (rev 01)".
-I got [kernel_lockdown.7 error messages](https://access.redhat.com/solutions/6969947), so I had to disable Secure Boot in the BIOS. The directory "/var/run/vhostuserclient/" has to created and chown to libvirt "drwxr-xr-x  2 libvirt-qemu kvm      80 Jun 22 18:38 vhostuserclient" (found hints to run qemu/libvirt as root, but I don't like this for security reasons).
-
-Performance with DPDK was bad, around 3Gb. Maybe my CPU-pinning and hugepage configuration (2M instead 1G) was not correct. Not sure if all the NUMA settings matter since I run on a Core i3 (single CPU without NUMA).
-
-Libvirt settings:
+#### Libvirt settings:
 
 ```
 ...
@@ -62,7 +59,7 @@ Libvirt settings:
 ...
 ```
 
-Links:
+#### Links:
 * https://docs.openvswitch.org/en/latest/howto/dpdk/
 * https://www.intel.com/content/www/us/en/developer/articles/technical/using-open-vswitch-with-dpdk-for-inter-vm-nfv-applications.html
 * https://github.com/openvswitch/ovs/blob/main/Documentation/intro/install/dpdk.rst
