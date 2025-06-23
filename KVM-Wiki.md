@@ -15,14 +15,19 @@ The setup is in the Ansible role.
 #### Performance:
 | iperf3 I226-V | queues | (-P1) | -P4 | -P16 |
 | --- | --- | --- | --- | --- |
-Linux VM - OPNsense VM | 128 | 3.6Gb/s | 5.6Gb/s | 6.9Gb/s |
-Linux VM - OPNsense VM | 4   | 3.4Gb/s | 6.7Gb/s | **7.0Gb/s** |
-hypervisor - Linux VM | 4    | 31.8Gb/s | 31.1Gb/s | 28.8Gb/s |
-hypervisor - OPNsense VM | 4 | 3.2Gb/s | 7.6Gb/s | **8.7Gb/s** |
-Linux VM - OPNsense VM | 1   | 3.2Gb/s | 2.8Gb/s | 2.2Gb/s |
-hypervisor - Linux VM | 1    | 33.3Gb/s | **34.6Gb/s** | 32.2Gb/s |
-hypervisor - OPNsense VM | 1 | 3.4Gb/s | 3.1Gb/s | 3.0Gb/s |
+Linux VM - OPNsense VM   | 128 | 3.6Gb/s | 5.6Gb/s | 6.9Gb/s |
+Linux VM - OPNsense VM   | 4   | 3.4Gb/s | 6.7Gb/s | **7.0Gb/s** |
+hypervisor - Linux VM    | 4   | 31.8Gb/s | 31.1Gb/s | 28.8Gb/s |
+hypervisor - OPNsense VM | 4   | 3.2Gb/s | 7.6Gb/s | **8.7Gb/s** |
+Linux VM - OPNsense VM   | 1   | 3.2Gb/s | 2.8Gb/s | 2.2Gb/s |
+hypervisor - Linux VM    | 1   | 33.3Gb/s | **34.6Gb/s** | 32.2Gb/s |
+hypervisor - OPNsense VM | 1   | 3.4Gb/s | 3.1Gb/s | 3.0Gb/s |
 
+| iperf3 82599ES VF | queues | (-P1) | -P4 | -P16 |
+| --- | --- | --- | --- | --- |
+Linux VM - OPNsense VM   | 4 | 3.8Gb/s | 6.7Gb/s | 7.0Gb/s |
+hypervisor - Linux VM    | 4 | 33.1Gb/s | 31.6Gb/s | 28.9Gb/s |
+hypervisor - OPNsense VM | 4 | 3.3Gb/s | 7.7Gb/s | 8.9Gb/s |
 
 #### Libvirt settings:
 ```
