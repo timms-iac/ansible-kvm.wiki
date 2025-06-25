@@ -168,6 +168,7 @@ Problem is probably the anti-spoof protection of VF. CARP sets a special MAC add
 | --- | --- | --- | --- |
 hypervisor2 - OPNsense VM* | 4.3Gb/s | 9.4Gb/s | 9.4Gb/s |
 hypervisor2 - OPNsense VM  | 3.8Gb/s | 4.9Gb/s | 9.0Gb/s |
+hypervisor2 - OPNsense VM (CARP IP) | 3.7Gb/s | 5.2Gb/s | 9.0Gb/s |
 
 The first test (*) is with all offloading features enabled, the second is disabled.
 
