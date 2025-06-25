@@ -163,3 +163,13 @@ Anyway, it failed for "Intel Corporation Ethernet Controller I226-V (rev 04)" bu
 Problem is probably the anti-spoof protection of VF. CARP sets a special MAC address in addition to the virtual IP. Tried to [disable it](https://enterprise-support.nvidia.com/s/article/howto-configure-mac-anti-spoofing-for-vms-over-sr-iov) and even set trust on my VF, but did not help.
 
 ### SR-IOV with PCI passthrough
+
+| iperf3 82599ES  | (-P1) | -P4 | -P16 |
+| --- | --- | --- | --- |
+hypervisor2 - OPNsense VM* | 4.3Gb/s | 9.4Gb/s | 9.4Gb/s |
+hypervisor2 - OPNsense VM  | 3.8Gb/s | 4.9Gb/s | 9.0Gb/s |
+
+The first test (*) is with all offloading features enabled, the second is disabled.
+
+#### Links:
+* https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/5/html/virtualization/chap-virtualization-pci_passthrough
