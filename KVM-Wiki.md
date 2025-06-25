@@ -160,17 +160,47 @@ Anyway, it failed for "Intel Corporation Ethernet Controller I226-V (rev 04)" bu
 
 ### SR-IOV with VF passthrough
 #### CARP does not work
-Problem is probably the anti-spoof protection of VF. CARP sets a special MAC address in addition to the virtual IP. Tried to [disable it](https://enterprise-support.nvidia.com/s/article/howto-configure-mac-anti-spoofing-for-vms-over-sr-iov) and even set trust on my VF, but did not help.
+Problem is probably the anti-spoof protection of VF. CARP sets a special MAC address in addition to the virtual IP. Tried to [disable it](https://enterprise-support.nvidia.com/s/article/howto-configure-mac-anti-spoofing-for-vms-over-sr-iov) and even set `trust on` my VF, but did not help.
 
 ### SR-IOV with PCI passthrough
 
+These tests pass one 10Gb-NIC into the OPNsense VM on hypervisor1, so the data has always to run via the 10Gb-Switch. The "distance" to hypervisor2 and the second 10Gb-NIC on hypervisor1 should be the same, however using the second port of the network card is a bit slower with small number of streams.
+
 | iperf3 82599ES  | (-P1) | -P4 | -P16 |
 | --- | --- | --- | --- |
+hypervisor1 (2nd 10Gb-NIC VF) - OPNsense VM* | 2.9Gb/s | 8.9Gb/s | 9.4Gb/s |
 hypervisor2 - OPNsense VM* | 4.3Gb/s | 9.4Gb/s | 9.4Gb/s |
 hypervisor2 - OPNsense VM  | 3.8Gb/s | 4.9Gb/s | 9.0Gb/s |
+hypervisor2 - OPNsense VM* (CARP IP) | 4.4Gb/s | 9.4Gb/s | 9.4Gb/s |
 hypervisor2 - OPNsense VM (CARP IP) | 3.7Gb/s | 5.2Gb/s | 9.0Gb/s |
 
-The first test (*) is with all offloading features enabled, the second is disabled.
+The first test (*) is with all offloading features enabled, the second is disabled. Hardware offloading is clearly better and with four parallel streams line-rate between the hypervisors can be achieved. CARP works.
+
+#### LibVirt:
+
+```
+virsh nodedev-list | grep pci
+lspci
+virsh nodedev-dumpxml pci_0000_01_00_0
+virsh edit prod-fw01
+virsh nodedev-dettach pci_0000_01_00_0
+```
+
+```
+<domain type='kvm'>
+...
+  <devices>
+...
+    <hostdev mode='subsystem' type='pci' managed='yes'>
+      <source>
+        <address domain='0x0000' bus='0x01' slot='0x00' function='0x0'/>
+      </source>
+      <address type='pci' domain='0x0000' bus='0x01' slot='0x00' function='0x0'/>
+    </hostdev>
+...
+  </devices>
+</domain>
+```
 
 #### Links:
 * https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/5/html/virtualization/chap-virtualization-pci_passthrough
