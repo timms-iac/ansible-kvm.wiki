@@ -165,9 +165,12 @@ Anyway, it failed for "Intel Corporation Ethernet Controller I226-V (rev 04)" bu
 hypervisor2 NIC1 - Linux VM@hypervisor2 NIC1 | 4 | 11.6Gb/s | 11.6Gb/s | 11.6Gb/s |
 hypervisor2 NIC2 - Linux VM@hypervisor2 NIC1 | 4 | 9.4Gb/s | 9.4Gb/s | 9.4Gb/s |
 hypervisor1 NIC2 - Linux VM@hypervisor2 NIC1 | 4 | 9.4Gb/s | 9.4Gb/s | 9.4Gb/s |
-hypervisor2 NIC1 - OPNsense@hypervisor2 NIC1 | 4 | Gb/s | Gb/s | Gb/s |
+Linux VM@hypervisor1 NIC2 - Linux VM@hypervisor2 NIC1 | 4 | 9.4Gb/s | 9.4Gb/s | 9.4Gb/s |
+hypervisor2 NIC1 - OPNsense@hypervisor2 NIC1 | 4 | 1.9Gb/s | 4.6Gb/s | 6.5Gb/s |
 hypervisor2 NIC2 - OPNsense@hypervisor2 NIC1 | 4 | 3.1Gb/s | 5.6Gb/s | 6.7Gb/s |
 hypervisor1 NIC2 - OPNsense@hypervisor2 NIC1 | 4 | 2.6Gb/s | 5.4Gb/s | 8.6Gb/s |
+Linux VM@hypervisor2 NIC1 - OPNsense@hypervisor2 NIC1 | 4 | 2.5Gb/s | 4.7Gb/s | 5.1Gb/s |
+Linux VM@hypervisor1 NIC2 - OPNsense@hypervisor2 NIC1 | 4 | 2.0Gb/s | 5.9Gb/s | 5.5Gb/s |
 
 
 #### CARP does not work
