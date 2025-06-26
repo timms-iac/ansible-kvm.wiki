@@ -207,11 +207,11 @@ These tests pass one 10Gb-NIC into the OPNsense VM on hypervisor1, so the data h
 
 | iperf3 82599ES  | (-P1) | -P4 | -P16 |
 | --- | --- | --- | --- |
-hypervisor1 (2nd 10Gb-NIC VF) - OPNsense VM* | 2.9Gb/s | 8.9Gb/s | 9.4Gb/s |
-hypervisor2 - OPNsense VM* | 4.3Gb/s | 9.4Gb/s | 9.4Gb/s |
-hypervisor2 - OPNsense VM  | 3.8Gb/s | 4.9Gb/s | 9.0Gb/s |
-hypervisor2 - OPNsense VM* (CARP IP) | 4.4Gb/s | 9.4Gb/s | 9.4Gb/s |
-hypervisor2 - OPNsense VM (CARP IP) | 3.7Gb/s | 5.2Gb/s | 9.0Gb/s |
+hypervisor1 NIC2 - OPNsense VM*@hypervisor1 NIC1 | 2.9Gb/s | 8.9Gb/s | 9.4Gb/s |
+hypervisor2 NIC1 - OPNsense VM*@hypervisor1 NIC1 | 4.3Gb/s | 9.4Gb/s | 9.4Gb/s |
+hypervisor2 NIC1 - OPNsense VM@hypervisor1 NIC1  | 3.8Gb/s | 4.9Gb/s | 9.0Gb/s |
+hypervisor2 NIC1 - OPNsense VM*@hypervisor1 NIC1 (CARP IP) | 4.4Gb/s | 9.4Gb/s | 9.4Gb/s |
+hypervisor2 NIC1 - OPNsense VM@hypervisor1 NIC1 (CARP IP) | 3.7Gb/s | 5.2Gb/s | 9.0Gb/s |
 Linux VM@hypervisor2 NIC1 - OPNsense VM*@hypervisor1 NIC1 | 4.1Gb/s | 9.1Gb/s | 9.4Gb/s |
 Linux VM@hypervisor1 NIC2 - OPNsense VM*@hypervisor1 NIC1 | 2.7Gb/s | 8.2Gb/s | 9.4Gb/s |
 Linux VM@hypervisor2 NIC1 - OPNsense VM*@hypervisor1 NIC1 (CARP IP) | 4.3Gb/s | 9.3Gb/s | 9.4Gb/s |
