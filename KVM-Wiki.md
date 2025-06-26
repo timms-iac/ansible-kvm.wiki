@@ -221,7 +221,9 @@ Linux VM vlanA@hypervisor2 NIC1 - OPNsense VM+Zenarmor@hypervisor1 NIC1 - Linux 
 Linux VM vlanA@hypervisor2 NIC1 - OPNsense VM+Zenarmor Protect@hypervisor1 NIC1 - Linux VM vlanB@hypervisor2 NIC2| 2.3Gb/s | 3.0Gb/s | 2.8Gb/s |
 
 The first test (*) is with all offloading features enabled, the second is disabled. Hardware offloading is clearly better and with four parallel streams line-rate between the hypervisors can be achieved. CARP works.
-The Linux VM is running with SR-IOV VF passthrough. 
+The Linux VM is running with SR-IOV VF passthrough.
+
+The last set of tests is Inter-VLAN routing. The native OPNsense performance is close to line-rate. The impact of Zenarmor (and turning hardware offloading of, as it is required) is negligible if the two VLANs are in the same zone, but quite significant between zones.
 
 #### LibVirt:
 
