@@ -218,12 +218,15 @@ Linux VM@hypervisor2 NIC1 - OPNsense VM*@hypervisor1 NIC1 (CARP IP) | 4.3Gb/s | 
 Linux VM@hypervisor1 NIC2 - OPNsense VM*@hypervisor1 NIC1 (CARP IP) | 2.2Gb/s | 8.3Gb/s | 8.8Gb/s |
 Linux VM vlanA@hypervisor2 NIC1 - OPNsense VM*@hypervisor1 NIC1 - Linux VM vlanB@hypervisor2 NIC2| 6.2Gb/s - 8.3Gb/s | 9.3Gb/s | 9.4Gb/s |
 Linux VM vlanA@hypervisor2 NIC1 - OPNsense VM+Zenarmor@hypervisor1 NIC1 - Linux VM vlanB@hypervisor2 NIC2| 7.7Gb/s | 9.4Gb/s | 9.4Gb/s |
-Linux VM vlanA@hypervisor2 NIC1 - OPNsense VM+Zenarmor Protect+IDS@hypervisor1 NIC1 - Linux VM vlanB@hypervisor2 NIC2| 0.5Gb/s - 3.0Gb/s | 3.0Gb/s | 2.7Gb/s |
+Linux VM vlanA@hypervisor2 NIC1 - OPNsense VM+Zenarmor Protect@hypervisor1 NIC1 - Linux VM vlanB@hypervisor2 NIC2| 3.0Gb/s | 3.0Gb/s | 2.7Gb/s |
+Linux VM vlanA@hypervisor2 NIC1 - OPNsense VM+Zenarmor Protect+IDS@hypervisor1 NIC1 - Linux VM vlanB@hypervisor2 NIC2| 2.3Gb/s | 2.8Gb/s | 2.7Gb/s |
+Linux VM vlanA@hypervisor2 NIC1 - OPNsense VM+IDS@hypervisor1 NIC1 - Linux VM vlanB@hypervisor2 NIC2| 7.9Gb/s | 9.4Gb/s | 9.4Gb/s |
 
 The first test (*) is with all offloading features enabled, the second is disabled. Hardware offloading is clearly better and with four parallel streams line-rate between the hypervisors can be achieved. CARP works.
 The Linux VM is running with SR-IOV VF passthrough.
 
 The last set of tests is Inter-VLAN routing. The native OPNsense performance is close to line-rate. The impact of Zenarmor (and turning hardware offloading of, as it is required) is negligible if the two VLANs are in the same zone, but quite significant between zones.
+I enabled IDS with all open source rules. It keeps deactivating itself - not sure if the numbers are meaningful. The line with IDS but without Zenarmor has the Zenarmor engine stopped, not uninstalled.
 
 #### LibVirt:
 
