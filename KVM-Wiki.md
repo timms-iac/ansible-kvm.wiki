@@ -159,8 +159,41 @@ Anyway, it failed for "Intel Corporation Ethernet Controller I226-V (rev 04)" bu
 * https://libvirt.org/formatdomain.html#memory-backing
 
 ### SR-IOV with VF passthrough
+
+| iperf3 82599ES VF | queues | (-P1) | -P4 | -P16 |
+| --- | --- | --- | --- | --- |
+hypervisor2 NIC1 - Linux VM@hypervisor2 NIC1 | 4 | 11.6Gb/s | 11.6Gb/s | 11.6Gb/s |
+hypervisor2 NIC2 - Linux VM@hypervisor2 NIC1 | 4 | 9.4Gb/s | 9.4Gb/s | 9.4Gb/s |
+hypervisor1 NIC2 - Linux VM@hypervisor2 NIC1 | 4 | 9.4Gb/s | 9.4Gb/s | 9.4Gb/s |
+
+
 #### CARP does not work
 Problem is probably the anti-spoof protection of VF. CARP sets a special MAC address in addition to the virtual IP. Tried to [disable it](https://enterprise-support.nvidia.com/s/article/howto-configure-mac-anti-spoofing-for-vms-over-sr-iov) and even set `trust on` my VF, but did not help.
+
+#### Libvirt:
+
+```
+<network>
+  <name>te1</name>
+  <uuid>c5e1e314-1cd1-4af0-90b9-f1b3a8fb0bb1</uuid>
+  <forward mode='passthrough'>
+    <pf dev='te1'/>
+  </forward>
+</network>
+```
+
+```
+    <interface type='network'>
+      <mac address='52:54:ac:19:ff:02'/>
+      <source network='te1'/>
+      <vlan>
+        <tag id='3255'/>
+      </vlan>
+      <model type='virtio'/>
+      <driver name='vhost' queues='4'/>
+      <address type='pci' domain='0x0000' bus='0x04' slot='0x00' function='0x0'/>
+    </interface>
+```
 
 ### SR-IOV with PCI passthrough
 
