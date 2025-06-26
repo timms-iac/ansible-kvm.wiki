@@ -212,8 +212,8 @@ hypervisor2 - OPNsense VM* | 4.3Gb/s | 9.4Gb/s | 9.4Gb/s |
 hypervisor2 - OPNsense VM  | 3.8Gb/s | 4.9Gb/s | 9.0Gb/s |
 hypervisor2 - OPNsense VM* (CARP IP) | 4.4Gb/s | 9.4Gb/s | 9.4Gb/s |
 hypervisor2 - OPNsense VM (CARP IP) | 3.7Gb/s | 5.2Gb/s | 9.0Gb/s |
-Linux VM@hypervisor2 NIC1 - OPNsense@hypervisor1 NIC1 | 4 | 4.1Gb/s | 9.1Gb/s | 9.4Gb/s |
-Linux VM@hypervisor1 NIC2 - OPNsense@hypervisor1 NIC1 | 4 | 2.7Gb/s | 8.2Gb/s | 9.4Gb/s |
+Linux VM@hypervisor2 NIC1 - OPNsense@hypervisor1 NIC1 | 4.1Gb/s | 9.1Gb/s | 9.4Gb/s |
+Linux VM@hypervisor1 NIC2 - OPNsense@hypervisor1 NIC1 | 2.7Gb/s | 8.2Gb/s | 9.4Gb/s |
 
 
 The first test (*) is with all offloading features enabled, the second is disabled. Hardware offloading is clearly better and with four parallel streams line-rate between the hypervisors can be achieved. CARP works.
