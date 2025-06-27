@@ -228,6 +228,14 @@ The Linux VM is running with SR-IOV VF passthrough.
 The last set of tests is Inter-VLAN routing. The native OPNsense performance is close to line-rate. The impact of Zenarmor (and turning hardware offloading of, as it is required) is negligible if the two VLANs are in the same zone, but quite significant between zones.
 I enabled IDS with all open source rules. It keeps deactivating itself - not sure if the numbers are meaningful. The line with IDS but without Zenarmor has the Zenarmor engine stopped, not uninstalled.
 
+| iperf3 | (-P1) | -P4 | -P16 |
+| --- | --- | --- | --- |
+Linux VM@hypervisor1 NIC2 - OPNsense VM+Zenarmor@hypervisor1 NIC1 (82599ES CARP IP) | 2.2Gb/s | Gb/s | Gb/s |
+Linux VM@hypervisor1 NIC2 - OPNsense VM@hypervisor2 NIC4 (I226-V CARP IP) | Gb/s | Gb/s | Gb/s |
+Linux VM@hypervisor1 NIC2 - OPNsense VM*@hypervisor2 NIC4 (I226-V CARP IP) | Gb/s | Gb/s | Gb/s |
+
+
+
 #### LibVirt:
 
 ```
