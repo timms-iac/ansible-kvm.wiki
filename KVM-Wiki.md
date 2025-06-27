@@ -230,10 +230,10 @@ I enabled IDS with all open source rules. It keeps deactivating itself - not sur
 
 | iperf3 | (-P1) | -P4 | -P16 |
 | --- | --- | --- | --- |
-Linux VM@hypervisor1 NIC2 - OPNsense VM+Zenarmor@hypervisor1 NIC1 (82599ES CARP IP) | 2.2Gb/s | Gb/s | Gb/s |
-Linux VM@hypervisor1 NIC2 - OPNsense VM@hypervisor2 NIC4 (I226-V CARP IP) | Gb/s | Gb/s | Gb/s |
-Linux VM@hypervisor1 NIC2 - OPNsense VM*@hypervisor2 NIC4 (I226-V CARP IP) | Gb/s | Gb/s | Gb/s |
-
+Linux VM@hypervisor1 NIC2 - OPNsense VM+Zenarmor@hypervisor1 NIC1 (82599ES CARP IP) | 3.3Gb/s | 7.1Gb/s | 8.4Gb/s |
+Linux VM@hypervisor1 NIC2 - OPNsense VM@hypervisor2 NIC4 (I226-V CARP IP) | 2.3Gb/s | 2.4Gb/s | 2.4Gb/s |
+Linux VM@hypervisor1 NIC2 - OPNsense VM*@hypervisor2 NIC4 (I226-V CARP IP) | 2.4Gb/s | 2.4Gb/s | 2.4Gb/s |
+Linux VM@hypervisor1 NIC2 - OPNsense VM+Zenarmor@hypervisor1 NIC1 (82599ES CARP IP after failback) | 2.9Gb/s | 7.7Gb/s | 8.1Gb/s |
 
 
 #### LibVirt:
