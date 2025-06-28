@@ -276,10 +276,10 @@ So the only networking solution I have tested, which gives good performance with
 
 My current plan is to distribute the firewall VMs on the two firewall hypervisors as follows:
 
-|     | 10Gb NIC | 2.5Gb NIC |
-| --- | --- | --- |
-| hypervisor1 | prod-fw01 | dev-fw01 |
-| hypervisor2 | dev-fw02 | prod-fw02 |
+|     | 10Gb NIC pass-through | 2.5Gb NIC pass-through | 10Gb NIC SR-IOV VFs | 2.5Gb NIC OpenVSwitch |
+| --- | --- | --- | --- | --- |
+| hypervisor1 | prod-fw01 | dev-fw01 | IO-intensive Linux VMs | Mgmt (+ Linux VMs) |
+| hypervisor2 | dev-fw02 | prod-fw02 | IO-intensive Linux VMs | Mgmt (+ Linux VMs) |
 
 By that both CARP-master firewalls, prod-fw01 and dev-fw02, operate near 10Gb line-rate most of the time. In case of a failure/re-installation/reboot of one of the hypervisors the limited bandwidth of the affected network has to be accepted. This leaves a 10Gb NIC for other (Linux-) VMs on each hypervisor, probably using SR-IOV VFs for best performance. The second 2.5Gb NIC I would dedicate to hypervisor and maybe VM management networks. The firewall management network does not require CARP in my setup (I want to reach each firewall individually and the upstream Fritz!Box on the WAN/DMZ network is the default gateway for firewalls). OpenVSwitch is my choice here, also for consistency with the other hypervisors, which have 2.5Gb NICs (without SR-IOV VF support) only.
 
