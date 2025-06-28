@@ -226,7 +226,7 @@ The first test (*) is with all offloading features enabled, the second is disabl
 The Linux VM is running with SR-IOV VF passthrough.
 
 The last set of tests is Inter-VLAN routing. The native OPNsense performance is close to line-rate. The impact of Zenarmor (and turning hardware offloading of, as it is required) is negligible if the two VLANs are in the same zone, but quite significant between zones.
-I enabled IDS with all open source rules. It keeps deactivating itself - not sure if the numbers are meaningful. The line with IDS but without Zenarmor has the Zenarmor engine stopped, not uninstalled.
+I enabled IDS with all open source rules. It keeps deactivating itself - not sure if the numbers are meaningful. Later, I read that Zenarmor and IDS can not be on the same interface. The line with IDS but without Zenarmor has the Zenarmor engine stopped, not uninstalled.
 
 | iperf3 | (-P1) | -P4 | -P16 |
 | --- | --- | --- | --- |
@@ -235,6 +235,7 @@ Linux VM@hypervisor1 NIC2 - OPNsense VM@hypervisor2 NIC4 (I226-V CARP IP) | 2.3G
 Linux VM@hypervisor1 NIC2 - OPNsense VM*@hypervisor2 NIC4 (I226-V CARP IP) | 2.4Gb/s | 2.4Gb/s | 2.4Gb/s |
 Linux VM@hypervisor1 NIC2 - OPNsense VM+Zenarmor@hypervisor1 NIC1 (82599ES CARP IP after failback) | 2.9Gb/s | 7.7Gb/s | 8.1Gb/s |
 
+CARP also works with different network adapters/speeds.
 
 #### LibVirt:
 
@@ -264,3 +265,24 @@ virsh nodedev-dettach pci_0000_01_00_0
 
 #### Links:
 * https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/5/html/virtualization/chap-virtualization-pci_passthrough
+
+### Conclusions
+
+There is quite a bit of discussion if it is a good idea to virtualize firewalls. In an enterprise setup, I would tend to agree, that one should invest in dedicated hardware. I like to run everything which is critical for my network in HA, also to learn about HA setups. So IMHO firewalls/routers should run in a HA setup. In a home lab I think it is an overkill to have two devices for an active/passive production firewalls, two more devices for a development firewall HA cluster and even more devices for other critical network services. The only economic and ecologic decision, which gives the desired level of HA, is to run the firewall clusters on two devices in a virtualized setup. Certainly, I think it is better to carefully select which other VMs run on these two hypervisors for security reasons (i.e. no VMs with user access or which are accessible from the internet - a VPN server might be the exception).
+
+OPNsense is not easy to run in an virtualized environment, as the FreeBSD virtio driver do not perform as well as those on Linux. I like OpenVSwitch a lot, because it is very flexible to configure and gives great performance on Linux. However, it is not really an option with OPNsense/FreeBSD if one always aims for near-line-rate performance. I read this before and thought SR-IOV with passing VF to OPNsense would be the best solution, having many VF per device and distribute them between the VMs. As I do not expect lots of inter-VM traffic on a single firewall hypervisor, I do not consider it a major drawback that all traffic has to run via the switch. On Linux such a setup gives line-rate performance, but according to my tests not on OPNsense/FreeBSD. I failed to disable anti-spoof protection fully on VFs, which is a showstopper for HA setups with CARP. Maybe Nvidia/Mellanox cards are the better choice here.
+
+So the only networking solution I have tested, which gives good performance with OPNsense/FreeBSD is to pass through a full network interface to the BSD VM. VLANs have to be managed inside the firewall, which I consider a bit less secure than passing through virtual network interfaces or VFs which have only access to one VLAN each. No generous trunk configuration on the switch is permitted in such a setup. CARP works fine and it is even possible to have different NICs for the active/passive firewall VMs in a HA setup as far as I tested. I consider it a waste of resources to dedicate 10Gb-NIC for a passive firewall VM, which is 90+% of the time in CARP-backup mode and transferring almost no traffic. I can live with the drop of network bandwidth to a 2.5Gb-NIC in relatively rare failure scenarios. It is still much faster than the internet connection and can only be saturated by several VMs on different hypervisors, which are limited to 2.5Gb each in my current setup.
+
+My current plan is to distribute the firewall VMs on the two firewall hypervisors as follows:
+
+|     | 10Gb NIC | 2.5Gb NIC |
+| --- | --- | --- |
+| hypervisor1 | prod-fw01 | dev-fw01 |
+| hypervisor2 | dev-fw02 | prod-fw02 |
+
+By that both CARP-master firewalls, prod-fw01 and dev-fw02, operate near 10Gb line-rate most of the time. In case of a failure/re-installation/reboot of one of the hypervisors the limited bandwidth of the affected network has to be accepted. This leaves a 10Gb NIC for other (Linux-) VMs on each hypervisor, probably using SR-IOV VFs for best performance. The second 2.5Gb NIC I would dedicate to hypervisor and maybe VM management networks. The firewall management network does not require CARP in my setup (I want to reach each firewall individually and the upstream Fritz!Box on the WAN/DMZ network is the default gateway for firewalls). OpenVSwitch is my choice here, also for consistency with the other hypervisors, which have 2.5Gb NICs (without SR-IOV VF support) only.
+
+My initial idea, when seeing the poor virtio performance of OPNsense, to have a Linux-router layer for inter-VLAN traffic behind the OPNsense firewalls, I can drop with this setup. I think splitting the functionality between OPNsense and Linux would have complicated the routing and firewalling significantly.
+
+I like the idea to have Zenarmor as a NGFW between the WAN/DMZ VLANs and the "internal" VLANs. It is to performance-costly for me for traffic between internal VLANs, but I am willing to accept the drop in speed for the added security at the interface between internal and external VLANs (mostly the devices on the external VLANs are at 1Gb, few at 2.5Gb NICs anyway). An open point for me is how to deal with Zenarmor's pricing policy that a HA setup requires a business license, I am not going to pay for. One option is to have Zenarmor only on the CARP-master firewalls (those the 10Gb NIC) and accept the decrease security in rare fail-over scenarios. The second option is to run Zenarmor on all firewalls, but without state-synchronization between the HA peers. This would lead to TCP connections, which need to be re-established in a fail-over, which is also acceptable for me. 
